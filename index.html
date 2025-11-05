@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky下载</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #1a2a6c, #3a7bd5);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            animation: modalAppear 0.4s ease-out;
+        }
+        
+        @keyframes modalAppear {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            background: linear-gradient(90deg, #1a2a6c, #3a7bd5);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .modal-header i {
+            font-size: 24px;
+        }
+        
+        .modal-body {
+            padding: 25px;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+        
+        .scrollable-content {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #f9f9f9;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #1a2a6c, #3a7bd5);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(90deg, #b21f1f, #fd5e53);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(90deg, #00b09b, #96c93d);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        input[type="password"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin: 15px 0;
+            transition: border 0.3s;
+        }
+        
+        input[type="password"]:focus {
+            border-color: #3a7bd5;
+            outline: none;
+        }
+        
+        .password-hint {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .download-info {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .download-info h3 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+        }
+        
+        .file-icon {
+            font-size: 60px;
+            color: #3a7bd5;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #00b09b, #96c93d);
+            width: 0%;
+            transition: width 2s ease-in-out;
+        }
+        
+        .status-message {
+            text-align: center;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .step.active {
+            background: #3a7bd5;
+            color: white;
+        }
+        
+        .step-line {
+            width: 50px;
+            height: 3px;
+            background: #e0e0e0;
+            margin: 0 5px;
+            align-self: center;
+        }
+        
+        .step-line.active {
+            background: #3a7bd5;
+        }
+        
+        @media (max-width: 600px) {
+            .modal-content {
+                max-height: 95vh;
+            }
+            
+            .modal-body {
+                max-height: 60vh;
+            }
+            
+            .btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1><i class="fas fa-shield-alt"></i> 安全文件下载系统</h1>
+                <p>请按照步骤完成验证以获取文件下载权限</p>
+            </div>
+            <div class="content">
+                <div class="download-info">
+                    <div class="file-icon">
+                        <i class="fas fa-file-contract"></i>
+                    </div>
+                    <h3>安全文件下载流程</h3>
+                    <p>为确保文件安全分发，请仔细阅读用户协议和免责声明，并通过密码验证。</p>
+                </div>
+                
+                <div class="step-indicator">
+                    <div class="step active">1</div>
+                    <div class="step-line"></div>
+                    <div class="step">2</div>
+                    <div class="step-line"></div>
+                    <div class="step">3</div>
+                    <div class="step-line"></div>
+                    <div class="step">4</div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-primary" id="startBtn">
+                        <i class="fas fa-play-circle"></i> 开始验证流程
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 用户协议弹窗 -->
+<div class="modal" id="agreementModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <i class="fas fa-file-signature"></i>
+            <h2>用户协议</h2>
+        </div>
+        <div class="modal-body">
+            <p>请仔细阅读以下用户协议内容：</p>
+            
+            <div class="scrollable-content" id="agreementContent">
+                <h3>安全文件下载系统用户协议</h3>
+                <p>欢迎使用安全文件下载系统。在开始使用本系统之前，请您仔细阅读并理解以下条款和条件。一旦您点击"同意并继续"按钮，即表示您已阅读、理解并同意接受本协议的所有条款。</p>
+                
+                <h4>1. 使用许可</h4>
+                <p>本系统授予您有限的、非独占的、不可转让的许可，以访问和使用本系统提供的文件下载服务。您同意仅将本系统用于合法目的，并遵守所有适用的法律和法规。</p>
+                
+                <h4>2. 用户义务</h4>
+                <p>您同意不将本系统用于任何非法目的或未经授权的用途。您不得尝试规避系统的任何安全措施，不得试图获取未经授权的访问权限。</p>
+                
+                <h4>3. 知识产权</h4>
+                <p>本系统中提供的所有内容，包括但不限于文本、图形、标识、按钮图标、图像、音频剪辑、数字下载和数据编译，均受版权法和商标法保护。</p>
+                
+                <h4>4. 免责声明</h4>
+                <p>本系统按"原样"提供，不提供任何形式的明示或暗示保证。我们不对文件的完整性、准确性、可靠性或适用性作任何保证。</p>
+                
+                <h4>5. 责任限制</h4>
+                <p>在任何情况下，我们均不对因使用或无法使用本系统而导致的任何损害承担责任，包括但不限于直接、间接、附带、特殊或后果性损害。</p>
+                
+                <h4>6. 系统修改</h4>
+                <p>我们保留随时修改或终止本系统的权利，无需事先通知。我们可能随时更新本协议，更新后的协议将在系统中公布。</p>
+                
+                <h4>7. 适用法律</h4>
+                <p>本协议受中华人民共和国法律管辖并按其解释。任何因本协议引起的或与本协议有关的争议应提交有管辖权的人民法院解决。</p>
+                
+                <p style="margin-top: 20px;">感谢您仔细阅读本用户协议。如果您同意以上所有条款，请滚动至底部并勾选同意复选框。</p>
+            </div>
+            
+            <div class="checkbox-container">
+                <input type="checkbox" id="agreeCheckbox">
+                <label for="agreeCheckbox">我已阅读、理解并同意以上用户协议</label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="rejectAgreement">
+                <i class="fas fa-times"></i> 拒绝
+            </button>
+            <button class="btn btn-primary" id="agreeBtn" disabled>
+                <i class="fas fa-check"></i> 同意并继续
+            </button>
+        </div>
+    </div>
+</div>
+<!-- 免责声明弹窗 -->
+<div class="modal" id="disclaimerModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h2>免责声明</h2>
+        </div>
+        <div class="modal-body">
+            <p>请仔细阅读以下免责声明：</p>
+            
+            <div class="scrollable-content" id="disclaimerContent">
+                <h3>文件下载免责声明</h3>
+                <p>在使用本系统下载任何文件之前，请仔细阅读并理解以下免责声明。通过继续使用本系统，即表示您接受本免责声明的所有条款。</p>
+                
+                <h4>1. 文件内容</h4>
+                <p>本系统提供的文件可能包含技术信息、文档或其他类型的内容。我们不对这些文件的准确性、完整性或时效性作任何保证。用户应自行验证所下载文件的适用性。</p>
+                
+                <h4>2. 使用风险</h4>
+                <p>您明确理解并同意，使用本系统下载文件的风险由您自行承担。文件按"原样"提供，我们不保证文件不包含错误、病毒或其他有害组件。</p>
+                
+                <h4>3. 责任限制</h4>
+                <p>在任何情况下，我们均不对因使用或无法使用本系统下载的文件而导致的任何直接、间接、附带、特殊或后果性损害承担责任，包括但不限于数据丢失、利润损失或业务中断。</p>
+                
+                <h4>4. 第三方内容</h4>
+                <p>如果文件包含第三方内容或链接，我们不对此类内容的准确性或合法性负责。访问第三方内容或网站的风险由您自行承担。</p>
+                
+                <h4>5. 技术问题</h4>
+                <p>我们不保证下载过程不会中断或没有错误。我们保留因维护、更新或其他原因暂停或终止文件访问的权利，而无需事先通知。</p>
+                
+                <h4>6. 用户责任</h4>
+                <p>您有责任采取适当的预防措施，如使用防病毒软件扫描下载的文件，并确保您的系统有足够的安全措施。</p>
+                
+                <h4>7. 法律遵守</h4>
+                <p>您同意仅将下载的文件用于合法目的，并遵守所有适用的法律和法规。您对文件的任何使用行为负全部责任。</p>
+                
+                <p style="margin-top: 20px;">如果您理解并接受以上免责声明，请滚动至底部并勾选同意复选框。</p>
+            </div>
+            
+            <div class="checkbox-container">
+                <input type="checkbox" id="disclaimerCheckbox">
+                <label for="disclaimerCheckbox">我已阅读、理解并接受以上免责声明</label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="rejectDisclaimer">
+                <i class="fas fa-times"></i> 拒绝
+            </button>
+            <button class="btn btn-primary" id="agreeDisclaimerBtn" disabled>
+                <i class="fas fa-check"></i> 同意并继续
+            </button>
+        </div>
+    </div>
+</div>
+<!-- 密码验证弹窗 -->
+<div class="modal" id="passwordModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <i class="fas fa-lock"></i>
+            <h2>密码验证</h2>
+        </div>
+        <div class="modal-body">
+            <p>请输入密码以继续访问下载内容：</p>
+            
+            <input type="password" id="passwordInput" placeholder="请输入密码">
+            
+            <div class="password-hint">
+                <i class="fas fa-info-circle"></i> 如果您没有密码，请点击"获取密码"按钮
+            </div>
+            
+            <div id="passwordMessage" class="status-message" style="display: none;"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="getPasswordBtn">
+                <i class="fas fa-key"></i> 获取密码
+            </button>
+            <button class="btn btn-secondary" id="cancelPassword">
+                <i class="fas fa-times"></i> 取消
+            </button>
+            <button class="btn btn-primary" id="confirmPassword">
+                <i class="fas fa-check"></i> 确认
+            </button>
+        </div>
+    </div>
+</div>
+<!-- 下载页面弹窗 -->
+<div class="modal" id="downloadModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <i class="fas fa-download"></i>
+            <h2>文件下载</h2>
+        </div>
+        <div class="modal-body">
+            <div style="text-align: center;">
+                <div class="file-icon">
+                    <i class="fas fa-file-archive"></i>
+                </div>
+                <h3>安全文件包</h3>
+                <p>您已通过所有安全验证，现在可以下载文件。</p>
+                
+                <div class="file-info" style="background: #f0f8ff; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                    <p><strong>文件名称：</strong> secure_document_package.zip</p>
+                    <p><strong>文件大小：</strong> 15.7 MB</p>
+                    <p><strong>文件类型：</strong> 压缩文档</p>
+                    <p><strong>安全级别：</strong> <i class="fas fa-shield-alt" style="color: #4CAF50;"></i> 高级加密</p>
+                </div>
+                
+                <div id="downloadProgress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress" id="progressFill"></div>
+                    </div>
+                    <p id="downloadStatus">准备下载...</p>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-success" id="downloadBtn">
+                <i class="fas fa-download"></i> 立即下载
+            </button>
+        </div>
+    </div>
+</div>
+<!-- 404页面弹窗 -->
+    <div class="modal" id="notFoundModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-exclamation-circle"></i>
+                <h2>页面未找到</h2>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center;">
+                    <div style="font-size: 80px; color: #ff6b6b; margin: 20px 0;">
+                        <i class="fas fa-unlink"></i>
+                    </div>
+                    <h3>404 - 页面不存在</h3>
+                    <p>您输入的密码已过期或无效，无法访问请求的资源。</p>
+                    <p>请返回首页重新获取有效密码。</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="backToHome">
+                    <i class="fas fa-home"></i> 返回首页
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 备用拒绝页面 -->
+    <div class="modal" id="rejectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-ban"></i>
+                <h2>访问被拒绝</h2>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center;">
+                    <div style="font-size: 80px; color: #ff6b6b; margin: 20px 0;">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <h3>访问权限被拒绝</h3>
+                    <p>您已选择拒绝用户协议或免责声明，因此无法继续使用本系统。</p>
+                    <p>如果您改变主意，可以点击"同意"按钮重新开始验证流程。</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="finalReject">
+                    <i class="fas fa-times"></i> 拒绝
+                </button>
+                <button class="btn btn-primary" id="finalAgree">
+                    <i class="fas fa-check"></i> 同意
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 系统配置
+        const CORRECT_PASSWORD = "人机";
+        const EXPIRED_PASSWORD = "没有密码";
+        const PASSWORD_GET_URL = "https://v.kuaishou.com/JI5i0Abp";
+        const DOWNLOAD_URL = "https://v.kuaishou.com/JI5i0Ab3";
+        
+        // DOM元素
+        const startBtn = document.getElementById('startBtn');
+        const agreementModal = document.getElementById('agreementModal');
+        const disclaimerModal = document.getElementById('disclaimerModal');
+        const passwordModal = document.getElementById('passwordModal');
+        const downloadModal = document.getElementById('downloadModal');
+        const notFoundModal = document.getElementById('notFoundModal');
+        const rejectModal = document.getElementById('rejectModal');
+        
+        // 初始化函数
+        function init() {
+            // 设置滚动检测
+            setupScrollDetection('agreementContent', 'agreeCheckbox', 'agreeBtn');
+            setupScrollDetection('disclaimerContent', 'disclaimerCheckbox', 'agreeDisclaimerBtn');
+            
+            // 绑定事件
+            bindEvents();
+            
+            // 显示用户协议弹窗
+            setTimeout(() => {
+                agreementModal.classList.add('active');
+            }, 500);
+        }
+        
+        // 设置滚动检测
+        function setupScrollDetection(contentId, checkboxId, buttonId) {
+            const content = document.getElementById(contentId);
+            const checkbox = document.getElementById(checkboxId);
+            const button = document.getElementById(buttonId);
+            
+            content.addEventListener('scroll', function() {
+                const isAtBottom = Math.abs(content.scrollHeight - content.scrollTop - content.clientHeight) < 10;
+                
+                if (isAtBottom) {
+                    checkbox.disabled = false;
+                } else {
+                    checkbox.disabled = true;
+                    checkbox.checked = false;
+                    button.disabled = true;
+                }
+            });
+            
+            checkbox.addEventListener('change', function() {
+                button.disabled = !this.checked;
+            });
+        }
+        
+        // 绑定事件
+        function bindEvents() {
+            // 开始按钮
+            startBtn.addEventListener('click', function() {
+                agreementModal.classList.add('active');
+            });
+            
+            // 用户协议弹窗
+            document.getElementById('agreeBtn').addEventListener('click', function() {
+                const checkbox = document.getElementById('agreeCheckbox');
+                if (!checkbox.checked) {
+                    alert('请仔细阅读完整内容后再同意');
+                    return;
+                }
+                agreementModal.classList.remove('active');
+                disclaimerModal.classList.add('active');
+            });
+            
+            document.getElementById('rejectAgreement').addEventListener('click', function() {
+                tryCloseWindow();
+            });
+            
+            // 免责声明弹窗
+            document.getElementById('agreeDisclaimerBtn').addEventListener('click', function() {
+                const checkbox = document.getElementById('disclaimerCheckbox');
+                if (!checkbox.checked) {
+                    alert('请仔细阅读完整内容后再同意');
+                    return;
+                }
+                disclaimerModal.classList.remove('active');
+                passwordModal.classList.add('active');
+            });
+            
+            document.getElementById('rejectDisclaimer').addEventListener('click', function() {
+                tryCloseWindow();
+            });
+            
+            // 密码验证弹窗
+            document.getElementById('getPasswordBtn').addEventListener('click', function() {
+                alert('请关注后私信666获取密码');
+                setTimeout(() => {
+                    window.location.href = PASSWORD_GET_URL;
+                }, 1500);
+            });
+            
+            document.getElementById('cancelPassword').addEventListener('click', function() {
+                tryCloseWindow();
+            });
+            
+            document.getElementById('confirmPassword').addEventListener('click', function() {
+                const password = document.getElementById('passwordInput').value;
+                const message = document.getElementById('passwordMessage');
+                
+                if (password === CORRECT_PASSWORD) {
+                    passwordModal.classList.remove('active');
+                    downloadModal.classList.add('active');
+                } else if (password === EXPIRED_PASSWORD) {
+                    passwordModal.classList.remove('active');
+                    notFoundModal.classList.add('active');
+                } else {
+                    message.textContent = '密码错误，请重新输入或点击"获取密码"按钮';
+                    message.className = 'status-message status-error';
+                    message.style.display = 'block';
+                }
+            });
+            
+            // 下载页面
+            document.getElementById('downloadBtn').addEventListener('click', function() {
+                // 跳转到指定下载链接
+                window.location.href = DOWNLOAD_URL;
+            });
+            
+            // 404页面
+            document.getElementById('backToHome').addEventListener('click', function() {
+                notFoundModal.classList.remove('active');
+                passwordModal.classList.add('active');
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordMessage').style.display = 'none';
+            });
+            
+            // 备用拒绝页面
+            document.getElementById('finalReject').addEventListener('click', function() {
+                document.body.innerHTML = '<div style="background: black; width: 100%; height: 100vh;"></div>';
+            });
+            
+            document.getElementById('finalAgree').addEventListener('click', function() {
+                rejectModal.classList.remove('active');
+                agreementModal.classList.add('active');
+            });
+        }
+        
+        // 尝试关闭窗口
+        function tryCloseWindow() {
+            if (window.close()) {
+                // 如果窗口成功关闭，这里不会执行
+            } else {
+                // 如果窗口无法关闭，显示备用拒绝页面
+                agreementModal.classList.remove('active');
+                disclaimerModal.classList.remove('active');
+                passwordModal.classList.remove('active');
+                rejectModal.classList.add('active');
+            }
+        }
+        
+        // 初始化系统
+        window.onload = init;
+    </script>
+</body>
+</html>
